@@ -5,7 +5,9 @@
  */
 import type { NowPlaying } from "./spotify.ts";
 
-const HEADER = "♫ SPOTIFY   (tap: play/pause · 2x: exit)";
+// Header glyph is a plain bullet — exotic glyphs like ♫ are outside the
+// firmware font and make createStartUpPageContainer reject the page (result 1).
+const HEADER = "● SPOTIFY   (tap: play/pause · 2x: exit)";
 const HINT = "swipe ▲ next · ▼ previous";
 
 /** Clip a line so it doesn't overflow the glass width (~36 mono chars). */
@@ -36,7 +38,7 @@ export function render(view: View): string {
     case "playing": {
       const { now } = view;
       if (!now.track) return [HEADER, "", "Nothing playing.", HINT].join("\n");
-      const state = now.isPlaying ? "▶ Playing" : "❚❚ Paused";
+      const state = now.isPlaying ? "> Playing" : "|| Paused";
       return [HEADER, "", clip(now.track), clip(now.artist), "", `${state}   ·   ${HINT}`].join("\n");
     }
 
