@@ -18,6 +18,7 @@
 import {
   waitForEvenAppBridge,
   CreateStartUpPageContainer,
+  RebuildPageContainer,
   TextContainerProperty,
   TextContainerUpgrade,
   OsEventTypeList,
@@ -237,12 +238,24 @@ async function runOnGlasses(b: EvenAppBridge): Promise<void> {
     content: render(currentView()),
     isEventCapture: 1,
   });
+  // createStartUpPageContainer is one-shot: if a page already exists (the widget
+  // survived a previous QR scan, or we reloaded after the OAuth redirect), a
+  // second call returns `invalid` (1). In that case redraw with rebuildPageContainer,
+  // which takes the same container config. Trying create first keeps a truly
+  // first launch on the documented happy path.
   const created = await b.createStartUpPageContainer(
     new CreateStartUpPageContainer({ containerTotalNum: 1, textObject: [container] }),
   );
-  if (created !== 0) {
-    setStatus("error", `page create failed: ${created}`);
-    console.error("[spotify] createStartUpPageContainer failed:", created);
+  let ready = created === 0;
+  if (!ready) {
+    console.warn(`[spotify] createStartUpPageContainer returned ${created}; falling back to rebuildPageContainer`);
+    ready = await b.rebuildPageContainer(
+      new RebuildPageContainer({ containerTotalNum: 1, textObject: [container] }),
+    );
+  }
+  if (!ready) {
+    setStatus("error", `page setup failed (create=${created})`);
+    console.error("[spotify] page setup failed; create result:", created);
     return;
   }
 
