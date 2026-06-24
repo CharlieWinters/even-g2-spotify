@@ -22,7 +22,7 @@ import {
   TextContainerUpgrade,
   OsEventTypeList,
 } from "@evenrealities/even_hub_sdk";
-import type { EvenAppBridge, EvenHubEvent } from "@evenrealities/even_hub_sdk";
+import type { EvenAppBridge, EvenHubEvent, LaunchSource } from "@evenrealities/even_hub_sdk";
 
 import { CONFIG } from "./config.ts";
 import { SpotifyClient, type NowPlaying } from "./spotify.ts";
@@ -203,17 +203,27 @@ function readGesture(event: EvenHubEvent): Gesture | null {
 // ---- cleanup --------------------------------------------------------------
 
 let unsubscribe: (() => void) | null = null;
+let unsubLaunch: (() => void) | null = null;
 let cleaned = false;
 function cleanup(): void {
   if (cleaned) return;
   cleaned = true;
   unsubscribe?.();
+  unsubLaunch?.();
 }
 window.addEventListener("beforeunload", cleanup);
 
 // ---- glasses path ---------------------------------------------------------
 
 async function runOnGlasses(b: EvenAppBridge): Promise<void> {
+  // Register launch-source early — it fires exactly once. Tells us whether the
+  // app was opened from the phone app menu or the on-glasses touchpad menu.
+  unsubLaunch = b.onLaunchSource((source: LaunchSource) => {
+    const where = source === "glassesMenu" ? "glasses menu" : "phone app menu";
+    console.info("[spotify] launched from:", source);
+    setStatus("live", `Launched from ${where}`);
+  });
+
   const container = new TextContainerProperty({
     xPosition: 0,
     yPosition: 0,

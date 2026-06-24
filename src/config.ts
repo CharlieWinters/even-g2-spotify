@@ -33,5 +33,10 @@ export const CONFIG = {
  * registered verbatim in the Spotify dashboard.
  */
 export function redirectUri(): string {
-  return location.origin + location.pathname;
+  // Directory of the current page — strip any filename (e.g. index.html) and the
+  // query/hash so the value is identical whether the app is opened as
+  // ".../even-g2-spotify/" or ".../even-g2-spotify/index.html". This must match a
+  // Redirect URI registered in the Spotify dashboard EXACTLY (trailing slash included).
+  const dir = location.pathname.replace(/[^/]*$/, "");
+  return location.origin + dir;
 }
