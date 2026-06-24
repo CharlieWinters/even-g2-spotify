@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no" />
+    <title>Even G2 Spotify</title>
+    <style>
+      html, body {
+        margin: 0; height: 100%;
+        touch-action: manipulation; -webkit-text-size-adjust: 100%; overscroll-behavior: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+      // Even Hub bootstrap. The sideloaded .ehpk runs from an insecure local
+      // origin where OAuth can't complete. Once you've deployed the HTTPS build,
+      // paste its URL below: if launched inside the Even WebView we hand off to
+      // the hosted build (secure context + registerable redirect URI). Leave
+      // empty to disable — it's inert in a normal browser and during `npm run dev`.
+      (function () {
+        var HOSTED = ""; // e.g. "https://USER.github.io/even-g2-spotify/"
+        if (!HOSTED) return;
+        var here = location.origin + location.pathname;
+        var inWebView = typeof window.flutter_inappwebview !== "undefined";
+        if (inWebView && here.indexOf(HOSTED) !== 0) {
+          location.replace(HOSTED + location.search + location.hash);
+        }
+      })();
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
